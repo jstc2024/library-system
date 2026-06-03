@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Borrow History - GroupPro{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Borrow History 📚</h1>
+
+{% if returned_books %}
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Book Title</th>
+                <th>Author</th>
+                <th>Borrowed</th>
+                <th>Returned</th>
+                <th>Duration</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for transaction in returned_books %}
+            <tr>
+                <td><a href="{% url 'book_detail' transaction.book.id %}">{{ transaction.book.title }}</a></td>
+                <td>{{ transaction.book.author }}</td>
+                <td>{{ transaction.date_borrowed|date:"M d, Y" }}</td>
+                <td>{{ transaction.date_returned|date:"M d, Y" }}</td>
+                <td>
+                    {% load tz %}
+                    {% with days=transaction.date_returned|add:"-0d"|date:"d" %}
+                        {{ transaction.date_returned|timesince:transaction.date_borrowed }}
+                    {% endwith %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if returned_books.has_other_pages %}
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center">
+        {% if returned_books.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ returned_books.previous_page_number }}">Previous</a></li>
+        {% endif %}
+        
+        <li class="page-item active"><span class="page-link">Page {{ returned_books.number }}</span></li>
+        
+        {% if returned_books.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ returned_books.next_page_number }}">Next</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% else %}
+<div class="alert alert-info">You haven't returned any books yet.</div>
+{% endif %}
+{% endblock %}

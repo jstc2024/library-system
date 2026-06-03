@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Return Book - GroupPro{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Mark Book as Returned</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Student:</strong> {{ transaction.user.get_full_name }}</p>
+                    <p><strong>Book:</strong> {{ transaction.book.title }}</p>
+                    <p><strong>Author:</strong> {{ transaction.book.author }}</p>
+                    <p><strong>Date Borrowed:</strong> {{ transaction.date_borrowed }}</p>
+                    <p><strong>Due Date:</strong> {{ transaction.due_date }}</p>
+                    {% if transaction.date_returned %}
+                    <p><strong>Date Returned:</strong> {{ transaction.date_returned }}</p>
+                    {% else %}
+                    <p><span class="badge bg-warning">Not yet returned</span></p>
+                    {% endif %}
+
+                    <form method="post" class="mt-4">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-info w-100 mb-2">Confirm Return</button>
+                        <a href="{% url 'all_transactions' %}" class="btn btn-secondary w-100">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

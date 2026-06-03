@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile - GroupPro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body p-5">
+                <h1 class="card-title mb-4">My Profile</h1>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Username:</strong> {{ user.username }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Email:</strong> {{ user.email }}
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>First Name:</strong> {{ user.first_name }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Last Name:</strong> {{ user.last_name }}
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Role:</strong> <span class="badge bg-info">{{ user.profile.get_role_display }}</span>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Phone:</strong> {{ user.profile.phone_number|default:"Not provided" }}
+                    </div>
+                </div>
+
+                {% if user.profile.program_of_study %}
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Program of Study:</strong> {{ user.profile.program_of_study }}
+                    </div>
+                </div>
+                {% endif %}
+
+                <a href="{% url 'home' %}" class="btn btn-primary">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

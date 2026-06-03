@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}All Transactions - GroupPro{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">All Transactions </h1>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="d-flex gap-2">
+            {{ form.query }}
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+    </div>
+</div>
+
+{% if transactions %}
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Student</th>
+                <th>Book Title</th>
+                <th>Date Borrowed</th>
+                <th>Due Date</th>
+                <th>Date Returned</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for transaction in transactions %}
+            <tr>
+                <td>{{ transaction.user.get_full_name }}</td>
+                <td>{{ transaction.book.title }}</td>
+                <td>{{ transaction.date_borrowed }}</td>
+                <td>{{ transaction.due_date }}</td>
+                <td>{% if transaction.date_returned %}{{ transaction.date_returned }}{% else %}<span class="badge bg-warning">Pending</span>{% endif %}</td>
+                <td>
+                    {% if transaction.status == 'Borrowed' %}
+                        <span class="badge bg-warning">{{ transaction.status }}</span>
+                    {% else %}
+                        <span class="badge bg-success">{{ transaction.status }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if transaction.status == 'Borrowed' %}
+                        <a href="{% url 'return_book' transaction.id %}" class="btn btn-sm btn-info">Mark Return</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if transactions.has_other_pages %}
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center">
+        {% if transactions.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ transactions.previous_page_number }}">Previous</a></li>
+        {% endif %}
+
+        <li class="page-item active"><span class="page-link">Page {{ transactions.number }}</span></li>
+
+        {% if transactions.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ transactions.next_page_number }}">Next</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% else %}
+<div class="alert alert-info">No transactions found.</div>
+{% endif %}
+{% endblock %}

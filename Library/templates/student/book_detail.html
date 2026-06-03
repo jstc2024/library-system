@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ book.title }} - GroupPro{% endblock %}
+
+{% block content %}
+<a href="{% url 'books_list' %}" class="btn btn-secondary mb-3">&larr; Back to Books</a>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <h1 class="card-title mb-3">{{ book.title }}</h1>
+                
+                {% if success %}
+                <div class="alert alert-success">{{ success }}</div>
+                {% endif %}
+                
+                {% if error %}
+                <div class="alert alert-danger">{{ error }}</div>
+                {% endif %}
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Author:</strong> {{ book.author }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>ISBN:</strong> {{ book.isbn }}
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Publisher:</strong> {{ book.publisher }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Year:</strong> {{ book.publication_year }}
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Category:</strong> <span class="badge bg-info">{{ book.category }}</span>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Available:</strong> <span class="badge bg-success">{{ book.available_copies }}/{{ book.total_copies }}</span>
+                    </div>
+                </div>
+
+                {% if book.description %}
+                <div class="mb-3">
+                    <strong>Description:</strong>
+                    <p>{{ book.description }}</p>
+                </div>
+                {% endif %}
+
+                <hr>
+
+                <div class="mt-4">
+                    {% if user_transaction %}
+                    <div class="alert alert-info">
+                        <strong>Status:</strong> You currently have this book.
+                        <br><strong>Borrowed:</strong> {{ user_transaction.date_borrowed|date:"M d, Y" }}
+                        <br><strong>Due:</strong> {{ user_transaction.due_date|date:"M d, Y" }}
+                    </div>
+                    {% elif user_request %}
+                    <div class="alert alert-warning">
+                        <strong>Status:</strong> Your borrow request is pending approval.
+                        <br><strong>Requested:</strong> {{ user_request.request_date|date:"M d, Y" }}
+                    </div>
+                    {% elif can_borrow %}
+                    <form method="post" action="{% url 'borrow_book' book.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            📝 Request to Borrow
+                        </button>
+                    </form>
+                    {% else %}
+                    <div class="alert alert-danger">
+                        <strong>Cannot borrow:</strong> You must return your current book before borrowing another.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

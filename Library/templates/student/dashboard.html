@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard - GroupPro{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Welcome, {{ user.first_name|default:user.username }}</h1>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Currently Borrowed</h5>
+                <h2 class="text-primary">{{ borrowed_count }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Books Returned</h5>
+                <h2 class="text-success">{{ returned_count }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Pending Requests</h5>
+                <h2 class="text-warning">{{ pending_requests }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Action</h5>
+                <a href="{% url 'books_list' %}" class="btn btn-sm btn-primary">Browse Books</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if recent_borrowed %}
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Your Recent Borrowings</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Book Title</th>
+                    <th>Author</th>
+                    <th>Borrowed Date</th>
+                    <th>Due Date</th>
+                    <th>Days Remaining</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in recent_borrowed %}
+                <tr>
+                    <td>{{ transaction.book.title }}</td>
+                    <td>{{ transaction.book.author }}</td>
+                    <td>{{ transaction.date_borrowed|date:"M d, Y" }}</td>
+                    <td>
+                        {% if transaction.due_date %}
+                            <strong>{{ transaction.due_date|date:"M d, Y" }}</strong>
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if transaction.due_date %}
+                            {% load tz %}
+                            {% now "Y-m-d" as today %}
+                            {% if transaction.due_date|date:"Y-m-d" < today %}
+                                <span class="badge bg-danger">Overdue</span>
+                            {% else %}
+                                {{ transaction.due_date|timesince:today }}
+                            {% endif %}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info">No books currently borrowed. <a href="{% url 'books_list' %}">Browse our collection</a> to get started!</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}My Borrowings - GroupPro{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Currently Borrowed Books 📖</h1>
+
+{% if borrowed_books %}
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Book Title</th>
+                <th>Author</th>
+                <th>Borrowed Date</th>
+                <th>Due Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for transaction in borrowed_books %}
+            <tr>
+                <td><a href="{% url 'book_detail' transaction.book.id %}">{{ transaction.book.title }}</a></td>
+                <td>{{ transaction.book.author }}</td>
+                <td>{{ transaction.date_borrowed|date:"M d, Y" }}</td>
+                <td>
+                    <strong>{{ transaction.due_date|date:"M d, Y" }}</strong>
+                    {% load tz %}
+                    {% now "Y-m-d" as today %}
+                    {% if transaction.due_date|date:"Y-m-d" < today %}
+                        <span class="badge bg-danger">Overdue</span>
+                    {% else %}
+                        <span class="badge bg-success">On time</span>
+                    {% endif %}
+                </td>
+                <td><span class="badge bg-primary">Borrowed</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if borrowed_books.has_other_pages %}
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center">
+        {% if borrowed_books.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ borrowed_books.previous_page_number }}">Previous</a></li>
+        {% endif %}
+        
+        <li class="page-item active"><span class="page-link">Page {{ borrowed_books.number }}</span></li>
+        
+        {% if borrowed_books.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ borrowed_books.next_page_number }}">Next</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% else %}
+<div class="alert alert-info">You haven't borrowed any books yet. <a href="{% url 'books_list' %}">Browse our collection</a></div>
+{% endif %}
+{% endblock %}

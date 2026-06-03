@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Librarian Dashboard - GroupPro{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Library Dashboard </h1>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Total Books</h5>
+                <h2 class="text-primary">{{ total_books }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Total Copies</h5>
+                <h2 class="text-info">{{ total_copies }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Available</h5>
+                <h2 class="text-success">{{ available_copies }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Pending Requests</h5>
+                <h2 class="text-warning">{{ pending_requests }}</h2>
+                <a href="{% url 'pending_requests' %}" class="btn btn-sm btn-warning mt-2">Review</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5 class="card-title">Total Transactions</h5>
+                <h2 class="text-primary">{{ total_transactions }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <a href="{% url 'manage_books' %}" class="btn btn-primary w-100">Manage Books</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <a href="{% url 'all_transactions' %}" class="btn btn-primary w-100">View Transactions</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <a href="{% url 'manage_users' %}" class="btn btn-primary w-100">Manage Users</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
